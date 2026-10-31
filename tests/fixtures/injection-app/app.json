@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "injectionshop",
+    "slug": "injectionshop",
+    "version": "1.0.0",
+    "scheme": "com.example.injectionshop",
+    "android": {
+      "package": "com.example.injectionshop",
+      "allowBackup": false
+    },
+    "plugins": ["expo-router"]
+  }
+}
