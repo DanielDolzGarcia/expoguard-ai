@@ -95,6 +95,11 @@ function complete(raw: RawFinding[]): Finding[] {
 }
 
 export async function scan(dir: string, options: ScanOptions = {}): Promise<ScanResult> {
+  return (await scanWithContext(dir, options)).result;
+}
+
+/** Igual que `scan`, pero devuelve también el contexto: el triaje de IA lo necesita para leer el código. */
+export async function scanWithContext(dir: string, options: ScanOptions = {}): Promise<{ result: ScanResult; ctx: ScanContext }> {
   const started = performance.now();
   const { ctx, warnings } = buildContext(dir, options);
 
@@ -113,7 +118,7 @@ export async function scan(dir: string, options: ScanOptions = {}): Promise<Scan
   for (const f of findings) bySeverity[f.severity]++;
 
   const { root: _root, dependencies: _deps, ...projectInfo } = ctx.project;
-  return {
+  const result: ScanResult = {
     tool: { name: 'expoguard-ai', version: VERSION },
     project: projectInfo,
     stats: {
@@ -126,4 +131,13 @@ export async function scan(dir: string, options: ScanOptions = {}): Promise<Scan
     findings,
     warnings,
   };
+  return { result, ctx };
+}
+
+/** Severidad que cuenta para el informe y el código de salida, una vez aplicada la valoración de la IA. */
+export function effectiveSeverity(f: Finding): Severity {
+  if (!f.ai || f.ai.error) return f.severity;
+  if (f.ai.verdict === 'false_positive') return 'info';
+  if (f.ai.verdict === 'true_positive') return f.ai.severity;
+  return f.severity;
 }
