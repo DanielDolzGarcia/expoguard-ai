@@ -58,13 +58,53 @@ export interface RawFinding {
   evidence?: Record<string, string | number | boolean | string[]>;
 }
 
+export const VERDICTS = ['true_positive', 'false_positive', 'uncertain'] as const;
+export type Verdict = (typeof VERDICTS)[number];
+
+/** Valoración del modelo sobre un hallazgo. Va siempre separada de la parte determinista. */
+export interface AiAssessment {
+  verdict: Verdict;
+  /** Severidad que propone el modelo (ya pasada por las protecciones). */
+  severity: Severity;
+  masvs: string;
+  justification: string;
+  fix: string;
+  /** Protecciones que han corregido la respuesta del modelo (p. ej. un crítico no se puede descartar). */
+  guards?: string[];
+  /** Veredicto original del modelo cuando una protección lo ha cambiado. */
+  modelVerdict?: Verdict;
+  /** Motivo por el que no hay respuesta válida del modelo: el hallazgo queda para revisión humana. */
+  error?: string;
+  cached?: boolean;
+}
+
 export interface Finding extends RawFinding {
   id: string;
   family: Family;
   title: string;
+  /** Severidad de la regla determinista. La IA no la cambia: su propuesta va en `ai`. */
   severity: Severity;
   masvs: string;
   owasp: string;
+  ai?: AiAssessment;
+}
+
+export interface AiRunInfo {
+  model: string;
+  provider: string;
+  calls: number;
+  cached: number;
+  failed: number;
+  promptTokens: number;
+  completionTokens: number;
+  /** Coste en USD cuando el proveedor lo devuelve (OpenRouter). */
+  costUsd?: number;
+  /** Secretos sustituidos por marcadores antes de enviar. */
+  redactions: number;
+  /** Hallazgos cuyo contexto contiene texto dirigido al modelo (posible inyección de prompt). */
+  injectionSuspects: string[];
+  summary?: string;
+  priorities?: string[];
 }
 
 export interface ScanOptions {
@@ -113,4 +153,6 @@ export interface ScanResult {
   };
   findings: Finding[];
   warnings: ScanWarning[];
+  /** Solo aparece cuando se ha ejecutado el triaje con IA. */
+  ai?: AiRunInfo;
 }
