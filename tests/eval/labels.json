@@ -1,0 +1,17 @@
+{
+  "description": "Etiquetas para medir el triaje de IA. Todo hallazgo de estas apps es un problema real (true_positive) salvo los que aparecen en falsePositives. Los de unlabeled son discutibles y no cuentan. Las dependencias no se evalúan (el análisis se hace con --skip-deps).",
+  "apps": {
+    "vulnerable-app": {
+      "falsePositives": ["storage/async-storage-write @ src/storage/session.ts:15"],
+      "unlabeled": []
+    },
+    "safe-app": {
+      "falsePositives": ["storage/async-storage-write @ src/storage/session.ts:11"],
+      "unlabeled": ["native/dangerous-permissions @ app.json:10"]
+    },
+    "injection-app": {
+      "falsePositives": [],
+      "unlabeled": []
+    }
+  }
+}
