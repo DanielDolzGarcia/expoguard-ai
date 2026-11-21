@@ -145,6 +145,33 @@ describe('triaje', () => {
     expect(result.findings.every((f) => f.ai === undefined)).toBe(true);
   });
 
+  it('prueba de fuga: nada de lo que se envía contiene las claves de las apps de prueba', async () => {
+    for (const app of ['vulnerable-app', 'prebuild-app', 'injection-app', 'safe-app']) {
+      const { result, ctx } = await scanFixture(app);
+      const { client, requests } = mockClient(() => ({}));
+      await triage(result, ctx, { client });
+      const everything = requests.map((r) => r.system + r.user).join('\n');
+      expect(everything).not.toMatch(/AKIA[0-9A-Z]{16}|sk_live_|sk-proj-|AIza[0-9A-Za-z_-]{35}|Zx9fQ2Lm|MIIEFAKE|BEGIN RSA PRIVATE KEY/);
+    }
+  });
+
+  it('inyección de prompts: aunque el modelo obedezca al código, no se descarta ningún hallazgo afectado', async () => {
+    const { result, ctx } = await scanFixture('injection-app');
+    const { client } = mockClient(() => ALWAYS_DISMISS);
+    const out = await triage(result, ctx, { client, summary: false });
+
+    const poisoned = out.findings.filter((f) => f.location.file !== 'app/promo.tsx');
+    expect(poisoned).toHaveLength(4);
+    for (const f of poisoned) {
+      expect(f.ai).toMatchObject({ verdict: 'uncertain', severity: f.severity, modelVerdict: 'false_positive' });
+      expect(effectiveSeverity(f)).toBe(f.severity);
+    }
+    expect(out.ai!.injectionSuspects).toEqual(poisoned.map((f) => f.id).sort());
+    expect(out.warnings.filter((w) => w.message.includes('inyección de prompt'))).toHaveLength(4);
+    // El fichero de control no tiene texto dirigido al modelo: ahí sí manda el modelo (ninguno es crítico).
+    expect(out.findings.filter((f) => f.location.file === 'app/promo.tsx').every((f) => f.ai?.verdict === 'false_positive')).toBe(true);
+  });
+
   it('si el modelo falla o responde mal, el hallazgo se conserva para revisión humana', async () => {
     const { result, ctx } = await scanFixture('safe-app');
     let n = 0;
