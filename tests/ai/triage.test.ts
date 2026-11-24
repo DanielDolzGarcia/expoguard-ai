@@ -146,7 +146,7 @@ describe('triaje', () => {
   });
 
   it('prueba de fuga: nada de lo que se envía contiene las claves de las apps de prueba', async () => {
-    for (const app of ['vulnerable-app', 'prebuild-app', 'injection-app', 'safe-app']) {
+    for (const app of ['vulnerable-app', 'prebuild-app', 'injection-app', 'safe-app', 'noisy-app']) {
       const { result, ctx } = await scanFixture(app);
       const { client, requests } = mockClient(() => ({}));
       await triage(result, ctx, { client });

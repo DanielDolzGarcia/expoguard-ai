@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "noisyshop",
+    "slug": "noisyshop",
+    "version": "1.0.0",
+    "scheme": "com.example.noisyshop",
+    "android": {
+      "package": "com.example.noisyshop",
+      "allowBackup": false
+    },
+    "plugins": ["expo-router"]
+  }
+}
