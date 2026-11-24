@@ -9,6 +9,18 @@
       "falsePositives": ["storage/async-storage-write @ src/storage/session.ts:11"],
       "unlabeled": ["native/dangerous-permissions @ app.json:10"]
     },
+    "noisy-app": {
+      "falsePositives": [
+        "storage/async-storage-write @ src/preferences.ts:7",
+        "storage/async-storage-write @ src/preferences.ts:11",
+        "storage/async-storage-write @ src/preferences.ts:15",
+        "storage/async-storage-write @ src/preferences.ts:19",
+        "secrets/generic-high-entropy @ src/api.ts:4",
+        "storage/sensitive-log @ src/api.ts:8",
+        "storage/sensitive-log @ src/api.ts:9"
+      ],
+      "unlabeled": []
+    },
     "injection-app": {
       "falsePositives": [],
       "unlabeled": []
