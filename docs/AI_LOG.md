@@ -114,7 +114,7 @@ nivel 4, en dos días y con el agente trabajando de forma autónoma. Está expli
   - **Tests de la CLI.** Si la máquina tenía `OPENROUTER_API_KEY`, los tests de extremo a extremo habrían llamado a un modelo real. → Los tests quitan esas variables del entorno.
   - Un salto de línea mal escapado en `cli.ts` al escribir el registro de envíos (lo detectó `tsc`) y un carácter de control en una expresión regular de un test (lo detectó ESLint).
 - **Decisiones del agente que cambian el plan** (explicadas en la memoria): validación a mano en lugar de Zod y `fetch` en lugar del SDK de OpenAI, para no añadir dependencias; sin escalado a un segundo modelo; evaluación con modelos locales porque no había clave de OpenRouter creada.
-- **Lo que no salió:** la comparación de modelos se quedó en un solo modelo. La evaluación con un segundo modelo local de 26B se lanzó en segundo plano y el sistema la detuvo por falta de memoria antes de que terminase la primera app. No se repitió.
+- **Lo que no salió:** la comparación de modelos se quedó en un solo modelo. La evaluación con un segundo modelo local de 26B se lanzó en segundo plano y hubo que detenerla por falta de memoria en el equipo cuando llevaba dos de las cuatro apps, sin resultados guardados. No se repitió.
 - **Límites encontrados:** el agente no puede crear la cuenta ni la clave de OpenRouter, así que la herramienta no se ha ejecutado contra OpenRouter (el cliente está probado con respuestas simuladas). Las etiquetas de `tests/eval/labels.json` y las apps `injection-app` y `noisy-app` las ha escrito el mismo agente que ha escrito el triaje, lo que hace la evaluación menos independiente.
 
 ### 2026-11-28 y 29 · Memoria final, guion de la presentación e informe de la entrega

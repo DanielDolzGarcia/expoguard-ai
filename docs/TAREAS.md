@@ -135,7 +135,7 @@ Formato: objetivo, criterios de aceptación y casos de prueba. Estado actualizad
 
 **Criterios de aceptación.** `npm run eval -- <modelo>...` ejecuta el triaje sobre las apps etiquetadas en `tests/eval/labels.json` y guarda un JSON por modelo en `docs/evaluacion/`. Resultados en `docs/EVALUACION.md`.
 
-**Qué falta.** Solo hay resultados de un modelo (`google/gemma-4-e4b`, en local con LM Studio). La ejecución con un segundo modelo local mayor (`gemma-4-26b-a4b`) se interrumpió por falta de memoria en el equipo antes de terminar la primera app, y con OpenRouter no se ha medido porque no había clave creada. La herramienta para comparar está hecha: basta con ejecutar `npm run eval` con otro modelo. Ver `docs/EVALUACION.md`.
+**Qué falta.** Solo hay resultados de un modelo (`google/gemma-4-e4b`, en local con LM Studio). La ejecución con un segundo modelo local mayor (`gemma-4-26b-a4b`) se interrumpió por falta de memoria en el equipo cuando llevaba dos de las cuatro apps y no dejó resultados, y con OpenRouter no se ha medido porque no había clave creada. La herramienta para comparar está hecha: basta con ejecutar `npm run eval` con otro modelo. Ver `docs/EVALUACION.md`.
 
 ## T12 · Informe Markdown y JSON — ✅ completada (28/11)
 
