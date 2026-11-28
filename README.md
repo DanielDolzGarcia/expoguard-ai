@@ -172,7 +172,7 @@ CLAUDE.md             convenciones que sigue el agente de IA
 
 ## Limitaciones y líneas futuras
 
-- El triaje depende del modelo. Los resultados medidos con dos modelos están en `docs/EVALUACION.md`.
+- El triaje depende del modelo y solo se ha medido con uno (`google/gemma-4-e4b`, en local). Los resultados están en `docs/EVALUACION.md`.
 - La detección de inyecciones es una lista de frases típicas, no un clasificador. Por eso es la segunda barrera y no la única.
 - No se sigue un parámetro de deep link de un fichero a otro.
 - Los casos dudosos no se escalan a un segundo modelo: quedan para revisión humana.

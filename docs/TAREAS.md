@@ -129,13 +129,13 @@ Formato: objetivo, criterios de aceptación y casos de prueba. Estado actualizad
 
 **Cambio respecto al plan.** La validación se hace a mano en lugar de con Zod (son dos objetos pequeños y así no se añade una dependencia). No se escala a un segundo modelo: los dudosos quedan para revisión humana.
 
-## T11 · Comparación de modelos — ✅ completada (28/11)
+## T11 · Comparación de modelos — ⚠️ hecha a medias (28/11)
 
 **Objetivo.** Medir el triaje con más de un modelo sobre las mismas apps de prueba.
 
 **Criterios de aceptación.** `npm run eval -- <modelo>...` ejecuta el triaje sobre las apps etiquetadas en `tests/eval/labels.json` y guarda un JSON por modelo en `docs/evaluacion/`. Resultados en `docs/EVALUACION.md`.
 
-**Cambio respecto al plan.** La comparación se ha hecho con dos modelos locales (LM Studio) en lugar de con modelos de OpenRouter. Ver `docs/EVALUACION.md`.
+**Qué falta.** Solo hay resultados de un modelo (`google/gemma-4-e4b`, en local con LM Studio). La ejecución con un segundo modelo local mayor (`gemma-4-26b-a4b`) se interrumpió por falta de memoria en el equipo antes de terminar la primera app, y con OpenRouter no se ha medido porque no había clave creada. La herramienta para comparar está hecha: basta con ejecutar `npm run eval` con otro modelo. Ver `docs/EVALUACION.md`.
 
 ## T12 · Informe Markdown y JSON — ✅ completada (28/11)
 
