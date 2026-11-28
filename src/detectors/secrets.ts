@@ -42,7 +42,7 @@ export const PATTERNS: readonly SecretPattern[] = [
   },
 ];
 
-const GENERIC_ASSIGNMENT =
+export const GENERIC_ASSIGNMENT =
   /([A-Za-z0-9_$-]{0,40}(?:secret|token|passw(?:or)?d|pwd|api[_-]?key|private[_-]?key|access[_-]?key|signing[_-]?key|auth[_-]?key)[A-Za-z0-9_$-]{0,40})["']?\s{0,5}[:=]\s{0,5}["'`]([^"'`\s]{16,256})["'`]/i;
 
 const PLACEHOLDER = /your|example|placeholder|changeme|dummy|sample|xxxx|<|>|\$\{|process\.env|todo/i;
