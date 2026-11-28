@@ -1,6 +1,6 @@
 {
   "name": "expoguard-ai",
-  "version": "0.2.1",
+  "version": "1.0.0",
   "description": "CLI que audita la seguridad del código fuente de apps React Native con Expo combinando reglas deterministas y modelos de lenguaje",
   "type": "module",
   "bin": {
@@ -18,6 +18,7 @@
     "dev": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "eval": "tsx scripts/eval.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "ci": "npm run typecheck && npm run lint && npm run test:coverage && npm run build"
