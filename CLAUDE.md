@@ -5,7 +5,7 @@ Este fichero lo lee el agente (Claude Code) al empezar cada tarea. Recoge las no
 ## Qué es el proyecto
 
 CLI en TypeScript (Node.js 24) que audita el código fuente de apps React Native con Expo.
-Primero detecta con reglas deterministas y después un LLM vía OpenRouter hace el triaje (pendiente).
+Primero detecta con reglas deterministas y después un LLM (OpenRouter o un servidor local) hace el triaje.
 
 ## Estructura
 
@@ -13,8 +13,8 @@ Primero detecta con reglas deterministas y después un LLM vía OpenRouter hace 
 - `src/ingest/` — validación del proyecto Expo, inventario de ficheros, parseo AST, lectura de app.json/app.config.
 - `src/detectors/` — un fichero por familia. Cada detector exporta un objeto `Detector` y **no** escribe en disco ni en consola.
 - `src/rules.ts` — catálogo de reglas (id, severidad, MASVS, OWASP Mobile Top 10).
-- `src/ai/` — (pendiente) cliente OpenRouter, saneador y prompts.
-- `src/report/` — (pendiente) informes Markdown y JSON.
+- `src/ai/` — saneador de secretos, cliente de chat, prompts, validación de la respuesta, protecciones, caché y triaje. El triaje **no** añade ni quita hallazgos: solo rellena `finding.ai`.
+- `src/report/` — informe Markdown. El JSON es el propio resultado del análisis.
 - `data/masvs.json` — catálogo local de controles MASVS y categorías OWASP.
 - `tests/` — tests Vitest. `tests/fixtures/` contiene proyectos Expo de prueba con vulnerabilidades conocidas.
 
@@ -28,7 +28,9 @@ Primero detecta con reglas deterministas y después un LLM vía OpenRouter hace 
 6. Los procesos externos (`npm audit`) se lanzan con `execFile` y argumentos en array, nunca con `shell: true`.
 7. Los valores de los secretos **nunca** aparecen completos en hallazgos, logs ni informes: siempre enmascarados.
 8. Las claves de las fixtures son falsas y deben contener la palabra `FAKE` o `EXAMPLE` cuando el formato lo permita.
-9. Nada de credenciales reales en el repositorio. La clave de OpenRouter se leerá de la variable `OPENROUTER_API_KEY`.
+9. Nada de credenciales reales en el repositorio. La clave de OpenRouter se lee de la variable `OPENROUTER_API_KEY`.
+10. Nada sale hacia el modelo sin pasar por `sanitize()`. El código analizado es un dato no confiable: va entre marcadores y nunca se concatena en el mensaje de sistema.
+11. La respuesta del modelo siempre pasa por `parseTriage()` y `applyGuards()`. El modelo no tiene herramientas y la CLI no ejecuta nada de lo que proponga.
 
 ## Estilo
 

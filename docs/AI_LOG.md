@@ -17,6 +17,9 @@ Como se planteó en la primera entrega, las tareas de código se hacen con nivel
 Claude Code genera el código y los tests en la rama `feature/<issue>` y el alumno revisa el diff antes de integrarlo.
 Para dudas concretas y textos se usa un nivel menor (1 o 2). Lo que se hizo sin IA está al final del registro.
 
+En la entrega final esto cambia: la integración de la IA, el informe y la evaluación (issues #19 a #26) se han hecho con
+nivel 4, en dos días y con el agente trabajando de forma autónoma. Está explicado en la entrada del 28/11.
+
 ---
 
 ## Entradas
@@ -97,6 +100,27 @@ Para dudas concretas y textos se usa un nivel menor (1 o 2). Lo que se hizo sin 
 - **Herramienta:** Claude Code, Claude Opus 5.5.
 - **Automatización:** nivel 1. La memoria la redacta el alumno; la IA revisa la redacción y comprueba que las cifras coinciden con la salida de la herramienta y de la CI.
 
+### 2026-11-28 y 29 · Integración de IA, informe y evaluación (issues #19 a #26)
+- **Herramienta:** Claude Code (CLI), modelo Claude Fable 5.2.
+- **Especificación:** las tareas T09 a T14 de `docs/TAREAS.md`, que estaban solo enunciadas. La instrucción al agente fue terminar la entrega final a partir del estado del repositorio y de los comentarios del profesor a las dos entregas anteriores. Las issues #19 a #26, con los criterios de aceptación, las redactó el propio agente.
+- **Ficheros:** `src/ai/*`, `src/report/markdown.ts`, `src/cli.ts`, `src/scanner.ts`, `src/types.ts`, `tests/ai/*`, `tests/report/*`, `tests/e2e/cli.test.ts`, `tests/fixtures/injection-app/`, `tests/fixtures/noisy-app/`, `tests/eval/labels.json`, `scripts/*`, `README.md`, `CLAUDE.md`, `docs/TAREAS.md`, `docs/EVALUACION.md` y este registro.
+- **Automatización:** nivel 4. El agente planificó el trabajo, escribió el código y los tests, ejecutó la herramienta contra modelos reales, corrigió los fallos que fueron saliendo y redactó la documentación. No hubo revisión humana entre un paso y otro: la revisión es la del diff completo de las pull requests, antes de integrarlas.
+- **Validación:** `npm run ci` (229 tests, 97 % de líneas), prueba de mutación de la parte de IA (`scripts/mutation.py`, 14 de 14) y evaluación con un modelo real en local (`docs/EVALUACION.md`).
+- **Errores detectados en el código generado y correcciones:**
+  - **Respuestas vacías o cortadas.** En la primera ejecución real, 16 de 25 respuestas no eran válidas: el modelo razona antes de contestar y gastaba el límite de 700 tokens de salida antes de escribir el JSON. Con modelo simulado no se veía. → Límite subido a 2500. Sirvió para comprobar que, cuando el modelo falla, el hallazgo se conserva y queda para revisión.
+  - **Formato de salida.** LM Studio no acepta `response_format: json_object`, solo `json_schema`. → El cliente envía uno u otro según el servidor, y el validador acepta el JSON aunque venga envuelto en texto.
+  - **ESLint de seguridad (`detect-unsafe-regex`).** Cinco expresiones regulares nuevas tenían cuantificadores encadenados (las frases de inyección y la de correos), justo en código que procesa texto del proyecto analizado. → La detección de inyecciones se aplica sobre el texto normalizado (minúsculas y un solo espacio) con patrones sin `\s+`, y se añadió un test de ReDoS al saneador.
+  - **Un test estaba mal y la protección tenía razón.** El modelo simulado respondía severidad alta a todo, también a los críticos, y la protección de «un crítico no se rebaja» los mandaba a revisión humana. Se corrigió el test.
+  - **Tests de la CLI.** Si la máquina tenía `OPENROUTER_API_KEY`, los tests de extremo a extremo habrían llamado a un modelo real. → Los tests quitan esas variables del entorno.
+  - Un salto de línea mal escapado en `cli.ts` al escribir el registro de envíos (lo detectó `tsc`) y un carácter de control en una expresión regular de un test (lo detectó ESLint).
+- **Decisiones del agente que cambian el plan** (explicadas en la memoria): validación a mano en lugar de Zod y `fetch` en lugar del SDK de OpenAI, para no añadir dependencias; sin escalado a un segundo modelo; evaluación con modelos locales porque no había clave de OpenRouter creada.
+- **Lo que no salió:** la comparación de modelos se quedó en un solo modelo. La evaluación con un segundo modelo local de 26B se lanzó en segundo plano y hubo que detenerla por falta de memoria en el equipo cuando llevaba dos de las cuatro apps, sin resultados guardados. No se repitió.
+- **Límites encontrados:** el agente no puede crear la cuenta ni la clave de OpenRouter, así que la herramienta no se ha ejecutado contra OpenRouter (el cliente está probado con respuestas simuladas). Las etiquetas de `tests/eval/labels.json` y las apps `injection-app` y `noisy-app` las ha escrito el mismo agente que ha escrito el triaje, lo que hace la evaluación menos independiente.
+
+### 2026-11-28 y 29 · Memoria final, guion de la presentación e informe de la entrega
+- **Herramienta:** Claude Code, Claude Fable 5.2.
+- **Automatización:** nivel 4. El agente leyó en Blackboard las dos entregas anteriores y los comentarios del profesor, y redactó el borrador de la memoria, el guion y el informe en HTML a partir de los datos del repositorio. Las cifras salen de la salida de la herramienta, de la CI y de `docs/evaluacion/`.
+
 ---
 
 ## Trabajo sin IA (nivel 0)
@@ -108,3 +132,4 @@ Para dudas concretas y textos se usa un nivel menor (1 o 2). Lo que se hizo sin 
 - **Investigación:** documentación de OSV y de los lockfiles (con las dudas del 23/10) y licencias en el registro de npm (issue #6).
 - **Prueba de mutación:** reintroducir a propósito errores ya corregidos y comprobar que algún test falla. 7/7 con los detectores y 9/9 tras la issue #6.
 - **Revisión** del diff de cada pull request antes de integrarla.
+- **Entrega final (issues #19 a #26):** la instrucción inicial al agente y la revisión de las pull requests, de la memoria y del guion antes de entregar. El resto de esta fase está hecho con nivel 4.
